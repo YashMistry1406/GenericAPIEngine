@@ -1,0 +1,28 @@
+{
+  "id": "temp",
+  "baseUrl": "https://jsonplaceholder.typicode.com",
+  "api": [
+    {
+      "name": "getPost",
+      "method": "GET",
+      "url": "/users/1/albums",
+      "headers": {
+        "Accept": "application/json"
+      }
+    },
+    {
+      "name": "createPost",
+      "method": "POST",
+      "url": "/posts",
+      "dependsOn" : ["getPost"],
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "bodyTemplate": {
+        "title": "Test ",
+        "body": "API resolver",
+        "userId": "123"
+      }
+    }
+  ]
+}

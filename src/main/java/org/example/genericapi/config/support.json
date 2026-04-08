@@ -1,0 +1,27 @@
+{
+  "id": "support",
+  "baseUrl": "https://jsonplaceholder.typicode.com",
+  "api": [
+    {
+      "name": "getPostSupport",
+      "method": "GET",
+      "url": "/posts/{id}",
+      "headers": {
+        "Accept": "application/json"
+      }
+    },
+    {
+      "name": "createPostSupport",
+      "method": "POST",
+      "url": "/posts",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "bodyTemplate": {
+        "title": "${supportTitle}",
+        "body": "${supportBody}",
+        "userId": "${supportUserId}"
+      }
+    }
+  ]
+}
