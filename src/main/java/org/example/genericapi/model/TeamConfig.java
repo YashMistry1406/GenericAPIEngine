@@ -5,8 +5,7 @@ import java.util.Map;
 
 public class TeamConfig {
     private String id;
-    private String baseUrl;
-    private List<ApiConfig> api;
+    private List<ServiceConfig> services;
 
     public String getId() {
         return id;
@@ -16,19 +15,11 @@ public class TeamConfig {
         this.id = id;
     }
 
-    public String getBaseUrl() {
-        return baseUrl;
+    public List<ServiceConfig> getServices() {
+        return services;
     }
 
-    public void setBaseUrl(String baseUrl) {
-        this.baseUrl = baseUrl;
-    }
-
-    public List<ApiConfig> getApi() {
-        return api;
-    }
-
-    public void setApi(List<ApiConfig> api) {
-        this.api = api;
+    public void setServices(List<ServiceConfig> services) {
+        this.services= services;
     }
 }

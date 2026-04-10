@@ -1,28 +1,37 @@
 {
   "id": "temp",
-  "baseUrl": "https://jsonplaceholder.typicode.com",
-  "api": [
+  "services": [
     {
-      "name": "getPost",
-      "method": "GET",
-      "url": "/users/1/albums",
-      "headers": {
-        "Accept": "application/json"
-      }
+      "name": "mockServer",
+      "baseUrl": "https://6098e8f7-4098-4faf-b5b7-df8e29b78ed4.mock.pstmn.io",
+      "api": [
+        {
+          "name": "getID",
+          "method": "GET",
+          "url": "/testapi",
+          "extract": {
+            "id": "$.id"
+          }
+        }
+      ]
     },
     {
-      "name": "createPost",
-      "method": "POST",
-      "url": "/posts",
-      "dependsOn" : ["getPost"],
-      "headers": {
-        "Content-Type": "application/json"
-      },
-      "bodyTemplate": {
-        "title": "Test ",
-        "body": "API resolver",
-        "userId": "123"
-      }
+      "name": "jsonPlaceholder",
+      "baseUrl": "https://jsonplaceholder.typicode.com",
+      "api": [
+        {
+          "name": "getPost",
+          "method": "GET",
+          "dependsOn": ["getID"],
+          "url": "/users/{getID.id}/albums"
+        },
+        {
+          "name": "createPost",
+          "method": "POST",
+          "dependsOn": ["getPost"],
+          "url": "/posts"
+        }
+      ]
     }
   ]
 }

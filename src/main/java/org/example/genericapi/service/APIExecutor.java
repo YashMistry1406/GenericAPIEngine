@@ -9,6 +9,10 @@ import org.springframework.web.client.RestClient;
 
 import java.util.Map;
 
+/*
+    Make changes related to API calls here
+    Don't add anything apart from API calls , handle it in different place
+ */
 @Service
 public class APIExecutor {
 
@@ -18,9 +22,10 @@ public class APIExecutor {
         this.restClient = builder.build();
     }
 
-    public String execute(ApiConfig apiConfig, String baseURL) {
+    public String execute(ApiConfig apiConfig, String baseURL ,String resolvedURL) {
+
         var request = restClient.method(HttpMethod.valueOf(apiConfig.getMethod()))
-                .uri(baseURL + apiConfig.getUrl())
+                .uri(baseURL + ((resolvedURL != null) ? resolvedURL : apiConfig.getUrl()))
                 .headers(h -> {
                     if (apiConfig.getHeaders() != null) {
                         apiConfig.getHeaders().forEach(h::add);

@@ -12,4 +12,8 @@ public interface ContextStore {
     void markStepCompleted(String requestId, String stepName, String response);
     void markStepFailed(String requestId, String stepName, String error);
     public  void fetchAllRequest();
+ void updateVariables(String requestId, Map<String, Object> updates);
+ void addVariable(String requestId, String key, Object value);
+  String getValueFromStepResponse(String requestId, String stepName, String fieldName);
+  String getStepResponse(String requestID, String stepName);
 }

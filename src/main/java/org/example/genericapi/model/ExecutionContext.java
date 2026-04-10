@@ -17,6 +17,7 @@ public class ExecutionContext {
     private final Instant createdAt;
     private Instant updatedAt;
 
+
     public ExecutionContext(String requestId, String workflowId) {
         this.requestId = requestId;
         this.workflowId = workflowId;
@@ -89,6 +90,10 @@ public class ExecutionContext {
         return variables.get(key);
     }
 
+    public void addVariable(String key, Object value) {
+        variables.put(key, value);
+    }
+
     public String getRequestId() {
         return requestId;
     }
@@ -132,4 +137,6 @@ public class ExecutionContext {
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+
 }

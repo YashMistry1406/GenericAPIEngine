@@ -27,6 +27,7 @@ public class ApiConfig{
 
     public Map<String, Object> getBodyTemplate() { return bodyTemplate; }
     public void setBodyTemplate(Map<String, Object> bodyTemplate) { this.bodyTemplate = bodyTemplate; }
+
     public List<String> getDependsOn() {
         return dependsOn;
     }
