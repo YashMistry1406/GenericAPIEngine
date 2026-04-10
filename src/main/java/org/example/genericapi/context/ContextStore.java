@@ -1,6 +1,7 @@
 package org.example.genericapi.context;
 
 import org.example.genericapi.model.ExecutionContext;
+import org.example.genericapi.model.StepResult;
 
 import java.util.Map;
 import java.util.Optional;
@@ -31,5 +32,7 @@ public interface ContextStore {
     void markExecutionCompleted(String requestId);
 
     void markExecutionFailed(String requestId, String error);
+
+    Map<String,StepResult> getExecutionsSteps(String requestId);
 
 }

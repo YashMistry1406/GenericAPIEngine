@@ -6,6 +6,7 @@ import org.example.genericapi.context.ContextStore;
 import org.example.genericapi.enums.Status;
 import org.example.genericapi.model.ApiConfig;
 import org.example.genericapi.model.ServiceConfig;
+import org.example.genericapi.model.StepResult;
 import org.example.genericapi.model.TeamConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -41,7 +42,14 @@ public class APIExecutorWithContext {
             for (ApiConfig api : service.getApi()) {
                 String stepName = api.getName();
                 List<String> dependsOn = api.getDependsOn();
+
                 try {
+                    if (!areDependenciesMet(requestId, api.getDependsOn())) {
+                        throw new IllegalStateException(
+                                "Dependencies not met for step: " + stepName + " dependsOn: " + api.getDependsOn()
+                        );
+                    }
+
                     contextStore.markStepRunning(requestId, stepName);
 
                     // 1. UrlResolver reads FROM services map → resolves {getID.id} in URL
@@ -79,6 +87,20 @@ public class APIExecutorWithContext {
         }
 
         contextStore.storeServiceExtraction(requestId, stepName, extracted);
+    }
+
+    public boolean areDependenciesMet(String requestId,List<String> dependsOn)
+    {
+        if(dependsOn == null || dependsOn.isEmpty()) return true;
+        Map<String , StepResult> steps = contextStore.getExecutionsSteps(requestId);
+        steps.forEach((key,value) -> {
+            System.out.println("Key --> " + key + "Value" + value);
+        });
+        return dependsOn.stream().allMatch(
+                dep -> {
+                    StepResult step = steps.get(dep);
+                    return step != null && step.getStatus() == Status.COMPLETED;
+                });
     }
 
     public void fetchAllRequest() {

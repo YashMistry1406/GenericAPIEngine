@@ -3,6 +3,7 @@ package org.example.genericapi.service;
 import org.example.genericapi.context.ContextStore;
 import org.example.genericapi.enums.Status;
 import org.example.genericapi.model.ExecutionContext;
+import org.example.genericapi.model.StepResult;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -67,6 +68,11 @@ public class InMemoryContext implements ContextStore {
                 .getSteps()
                 .get(stepName)
                 .getResponse();
+    }
+    @Override
+    public Map<String,StepResult> getExecutionsSteps(String requestId) {
+        return getExecutionOrThrow(requestId)
+                .getSteps();
     }
 
     @Override
