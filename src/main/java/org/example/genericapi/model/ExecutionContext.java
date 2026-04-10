@@ -45,13 +45,11 @@ public class ExecutionContext {
     }
 
     public void markStepRunning(String stepName) {
-        StepResult step = steps.get(stepName);
-        if (step != null) {
-            step.setStatus(Status.RUNNING);
-            step.setStartedAt(Instant.now());
-            this.currentStep = stepName;
-            this.updatedAt = Instant.now();
-        }
+        StepResult step = steps.computeIfAbsent(stepName, k -> new StepResult());
+        step.setStatus(Status.RUNNING);
+        step.setStartedAt(Instant.now());
+        this.currentStep = stepName;
+        this.updatedAt = Instant.now();
     }
 
     @Override

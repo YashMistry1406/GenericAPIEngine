@@ -24,7 +24,7 @@ public class APIExecutorWithContext {
     private final ContextStore contextStore;
     private final APIExecutor apiExecutor;
 
-    public APIExecutorWithContext(ContextStore contextStore, APIExecutor apiExecutor,UrlResolver urlResolver) {
+    public APIExecutorWithContext(ContextStore contextStore, APIExecutor apiExecutor, UrlResolver urlResolver) {
         this.contextStore = contextStore;
         this.apiExecutor = apiExecutor;
         this.urlResolver = urlResolver;
@@ -40,6 +40,7 @@ public class APIExecutorWithContext {
         for (ServiceConfig service : teamConfig.getServices()) {
             for (ApiConfig api : service.getApi()) {
                 String stepName = api.getName();
+                List<String> dependsOn = api.getDependsOn();
                 try {
                     contextStore.markStepRunning(requestId, stepName);
 
@@ -62,22 +63,25 @@ public class APIExecutorWithContext {
                 }
             }
         }
+        contextStore.markExecutionCompleted(requestId);
     }
+
     private void processExtractions(String requestId, String stepName,
                                     String response, Map<String, String> extractMap) {
         DocumentContext jsonContext = JsonPath.parse(response);
 
         Map<String, Object> extracted = new HashMap<>();
         for (Map.Entry<String, String> entry : extractMap.entrySet()) {
-            String alias = entry.getKey();       // "id"
-            String jsonPath = entry.getValue();  // "$.id"
+            String alias = entry.getKey();
+            String jsonPath = entry.getValue();
             Object value = jsonContext.read(jsonPath);
             extracted.put(alias, value);
         }
 
         contextStore.storeServiceExtraction(requestId, stepName, extracted);
     }
-    public void fetchAllRequest(){
+
+    public void fetchAllRequest() {
         contextStore.fetchAllRequest();
     }
 }

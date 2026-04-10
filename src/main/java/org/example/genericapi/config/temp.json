@@ -24,12 +24,6 @@
           "method": "GET",
           "dependsOn": ["getID"],
           "url": "/users/{getID.id}/albums"
-        },
-        {
-          "name": "createPost",
-          "method": "POST",
-          "dependsOn": ["getPost"],
-          "url": "/posts"
         }
       ]
     }

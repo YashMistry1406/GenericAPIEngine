@@ -1,6 +1,7 @@
 package org.example.genericapi.service;
 
 import org.example.genericapi.context.ContextStore;
+import org.example.genericapi.enums.Status;
 import org.example.genericapi.model.ExecutionContext;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,17 @@ public class InMemoryContext implements ContextStore {
     @Override
     public void addVariable(String requestId, String key, Object value) {
         getExecutionOrThrow(requestId).addVariable(key, value);
+    }
+
+    // InMemoryContext
+    @Override
+    public void markExecutionCompleted(String requestId) {
+        getExecutionOrThrow(requestId).setStatus(Status.COMPLETED);
+    }
+
+    @Override
+    public void markExecutionFailed(String requestId, String error) {
+        getExecutionOrThrow(requestId).setStatus(Status.FAILED);
     }
 
     @Override

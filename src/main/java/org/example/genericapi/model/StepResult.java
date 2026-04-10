@@ -57,4 +57,15 @@ public class StepResult {
     public void setCompletedAt(Instant completedAt) {
         this.completedAt = completedAt;
     }
+
+    @Override
+    public String toString() {
+        return "StepResult{" +
+                "status=" + status +
+                ", response='" + response + '\'' +
+                ", error='" + error + '\'' +
+                ", startedAt=" + startedAt +
+                ", completedAt=" + completedAt +
+                '}';
+    }
 }
