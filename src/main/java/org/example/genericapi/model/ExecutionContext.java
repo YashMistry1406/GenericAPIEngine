@@ -16,6 +16,8 @@ public class ExecutionContext {
     private final Map<String, Object> variables;
     private final Instant createdAt;
     private Instant updatedAt;
+    private final Map<String, Map<String, Object>> services;
+
 
 
     public ExecutionContext(String requestId, String workflowId) {
@@ -26,7 +28,13 @@ public class ExecutionContext {
         this.variables = new ConcurrentHashMap<>();
         this.createdAt = Instant.now();
         this.updatedAt = this.createdAt;
+        this.services= new HashMap<>();
     }
+
+    public Map<String, Map<String, Object>> getServices() {
+        return services;
+    }
+
     public void addStep(String stepName) {
         steps.put(stepName, new StepResult());
         this.updatedAt = Instant.now();
@@ -57,6 +65,7 @@ public class ExecutionContext {
                 ", variables=" + variables +
                 ", createdAt=" + createdAt +
                 ", updatedAt=" + updatedAt +
+                ", services=" + services +
                 '}';
     }
 

@@ -14,6 +14,9 @@ public interface ContextStore {
     public  void fetchAllRequest();
  void updateVariables(String requestId, Map<String, Object> updates);
  void addVariable(String requestId, String key, Object value);
-  String getValueFromStepResponse(String requestId, String stepName, String fieldName);
   String getStepResponse(String requestID, String stepName);
-}
+void storeServiceExtraction(String requestId, String stepName, Map<String, Object> extracted);
+  Object getExtractedValue(String requestId, String stepName, String field) ;
+
+
+ }

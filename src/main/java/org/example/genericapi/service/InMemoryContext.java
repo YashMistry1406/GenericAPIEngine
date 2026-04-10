@@ -1,9 +1,7 @@
 package org.example.genericapi.service;
 
-import com.jayway.jsonpath.JsonPath;
 import org.example.genericapi.context.ContextStore;
 import org.example.genericapi.model.ExecutionContext;
-import org.example.genericapi.model.StepResult;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -12,17 +10,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class InMemoryContext implements ContextStore {
 
-    Map<String,ExecutionContext> store = new ConcurrentHashMap<>();
-    public void createContext(String requestId, String workflowId)
-    {
-        ExecutionContext executionContext = new ExecutionContext(requestId, workflowId);
-        store.put(requestId,executionContext);
-    }
+    private final Map<String, ExecutionContext> store = new ConcurrentHashMap<>();
 
     @Override
     public ExecutionContext createExecution(String requestId, String workflowId) {
-        ExecutionContext executionContext = new ExecutionContext(requestId,workflowId);
-        store.put(requestId,executionContext);
+        ExecutionContext executionContext = new ExecutionContext(requestId, workflowId);
+        store.put(requestId, executionContext);
         return executionContext;
     }
 
@@ -33,67 +26,64 @@ public class InMemoryContext implements ContextStore {
 
     @Override
     public void markStepRunning(String requestId, String stepName) {
-        ExecutionContext executionContext = store.get(requestId);
-        if(executionContext != null)
-        {
-            executionContext.markStepRunning(stepName);
-        }
+        getExecutionOrThrow(requestId).markStepRunning(stepName);
     }
 
     @Override
     public void markStepCompleted(String requestId, String stepName, String response) {
-        ExecutionContext executionContext = store.get(requestId);
-        if(executionContext!=null)
-        {
-            executionContext.markStepCompleted(stepName, response);
-        }
-
+        getExecutionOrThrow(requestId).markStepCompleted(stepName, response);
     }
 
     @Override
     public void markStepFailed(String requestId, String stepName, String error) {
-
-        ExecutionContext executionContext = store.get(requestId);
-        if(executionContext!=null)
-        {
-            executionContext.markStepFailed(stepName, error);
-        }
-    }
-
-    public void fetchAllRequest(){
-        for (Map.Entry<String, ExecutionContext> entry : store.entrySet()) {
-            System.out.println(entry.getKey() + " = " + entry.getValue());
-        }
+        getExecutionOrThrow(requestId).markStepFailed(stepName, error);
     }
 
     @Override
     public void updateVariables(String requestId, Map<String, Object> updates) {
-        ExecutionContext executionContext = store.get(requestId);
-        executionContext.getVariables().putAll(updates);
+        getExecutionOrThrow(requestId).getVariables().putAll(updates);
     }
 
     @Override
     public void addVariable(String requestId, String key, Object value) {
-        ExecutionContext executionContext = store.get(requestId);
-        executionContext.addVariable(key,value);
+        getExecutionOrThrow(requestId).addVariable(key, value);
     }
 
-        @Override
-        public String getValueFromStepResponse(String requestId, String stepName, String fieldName) {
-            return getExecution(requestId)
-                    .map(ctx -> ctx.getStep(stepName))
-                    .map(StepResult::getResponse)
-                    .map(json -> JsonPath.read(json, "$." + fieldName).toString())
-                    .orElseThrow(() -> new RuntimeException("Data not found for " + stepName));
-        }
-
-    // Add to ContextStore
+    @Override
     public String getStepResponse(String requestId, String stepName) {
-        // Return the raw JSON response string saved by markStepCompleted()
-        ExecutionContext executionContext = store.get(requestId);
-        return executionContext
+        return getExecutionOrThrow(requestId)
                 .getSteps()
                 .get(stepName)
                 .getResponse();
+    }
+
+    @Override
+    public void storeServiceExtraction(String requestId, String stepName, Map<String, Object> extracted) {
+        getExecutionOrThrow(requestId)
+                .getServices()
+                .put(stepName, extracted);
+    }
+
+    @Override
+    public Object getExtractedValue(String requestId, String stepName, String field) {
+        return getExecutionOrThrow(requestId)
+                .getServices()
+                .getOrDefault(stepName, Collections.emptyMap())
+                .get(field);
+    }
+
+    @Override
+    public void fetchAllRequest() {
+        store.forEach((key, value) -> System.out.println(key + " = " + value));
+    }
+
+    // --- private helper ---
+
+    private ExecutionContext getExecutionOrThrow(String requestId) {
+        ExecutionContext ctx = store.get(requestId);
+        if (ctx == null) {
+            throw new IllegalStateException("No execution context found for requestId: " + requestId);
+        }
+        return ctx;
     }
 }
